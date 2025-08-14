@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INVERSE.EXE - SYSTEM UTILITY</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.2;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .system-header {
+            background: #000;
+            color: #fff;
+            padding: 2px 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            border-bottom: 2px solid #333;
+            position: relative;
+            z-index: 10;
+        }
+
+        .glitch {
+            position: relative;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translateX(0); }
+            85% { transform: translateX(-1px); }
+            87% { transform: translateX(1px); }
+            89% { transform: translateX(-1px); }
+        }
+
+        .terminal-nav {
+            background: #333;
+            color: #fff;
+            padding: 4px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #555;
+            position: relative;
+            z-index: 10;
+        }
+
+        .nav-item {
+            cursor: pointer;
+            padding: 2px 4px;
+            transition: all 0.1s;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #fff;
+            color: #000;
+            border: 1px solid #000;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal-sidebar {
+            width: 200px;
+            background: #111;
+            border-right: 2px solid #333;
+            padding: 8px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .menu-item {
+            padding: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            color: #fff;
+            background: rgba(50, 50, 50, 0.3);
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            border: 1px solid #aaa;
+            background: rgba(100, 100, 100, 0.6);
+        }
+
+        .workspace {
+            flex: 1;
+            background: #050505;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .floating-window {
+            position: absolute;
+            background: #111;
+            border: 2px solid #333;
+            min-width: 300px;
+            min-height: 200px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            resize: both;
+            overflow: auto;
+        }
+
+        .window-header {
+            background: #000;
+            color: #fff;
+            padding: 4px 8px;
+            font-weight: bold;
+            cursor: move;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            border-bottom: 1px solid #333;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .window-btn {
+            width: 16px;
+            height: 16px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: bold;
+            transition: all 0.1s;
+        }
+
+        .window-btn:hover {
+            background: #555;
+            color: #fff;
+        }
+
+        .window-content {
+            flex: 1;
+            padding: 8px;
+            background: #0a0a0a;
+            color: #ddd;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            line-height: 1.4;
+            overflow: auto;
+        }
+
+        .terminal-output {
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            color: #eee;
+        }
+
+        .cursor {
+            animation: blink 1s infinite;
+            background: #fff;
+            color: #000;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .matrix-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.1;
+        }
+
+        .status-bar {
+            background: #222;
+            color: #fff;
+            padding: 2px 8px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #333;
+            font-size: 10px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .warning-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #000;
+            color: #fff;
+            border: 4px solid #fff;
+            padding: 16px;
+            z-index: 1000;
+            font-weight: bold;
+            animation: warning-flash 0.5s infinite alternate;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        @keyframes warning-flash {
+            0% { background: #000; }
+            100% { background: #222; }
+        }
+
+        .ascii-art {
+            font-family: 'Courier New', monospace;
+            font-size: 8px;
+            line-height: 1;
+            white-space: pre;
+            color: #aaa;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #333;
+        }
+
+        .command-input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            outline: none;
+            width: 90%;
+        }
+
+        .resizer {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 12px;
+            height: 12px;
+            background: #333;
+            cursor: se-resize;
+            border-top: 1px solid #555;
+            border-left: 1px solid #555;
+        }
+
+        .command-line {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .prompt {
+            color: #fff;
+        }
+
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: #555;
+            z-index: 200;
+            animation: scan 4s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        @media (max-width: 768px) {
+            .terminal-sidebar {
+                width: 150px;
+            }
+            
+            .floating-window {
+                min-width: 250px;
+                min-height: 150px;
+            }
+            
+            body {
+                font-size: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .terminal-sidebar {
+                position: absolute;
+                z-index: 200;
+                width: 100%;
+                height: 100%;
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+            
+            .terminal-sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .floating-window {
+                min-width: 200px;
+                min-height: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="system-header">
+        <span class="glitch">INVERSE.EXE v2.1 [SYSTEM UTILITY]</span>
+        <span>MEM: 640K | CPU: 486DX</span>
+    </div>
+
+    <div class="terminal-nav">
+        <div class="nav-item" onclick="showWarning()">FILE</div>
+        <div class="nav-item" onclick="createWindow('EDIT')">EDIT</div>
+        <div class="nav-item" onclick="createWindow('VIEW')">VIEW</div>
+        <div class="nav-item" onclick="createWindow('TOOLS')">TOOLS</div>
+        <div class="nav-item" onclick="createWindow('HELP')">HELP</div>
+        <div class="nav-item glitch">CORRUPT</div>
+    </div>
+
+    <div class="main-container">
+        <div class="terminal-sidebar">
+            <div class="ascii-art">
+██▓ ███▄    █  ██▒   █▓▓█████  ██▀███    ██████ ▓█████
+▓██▒ ██ ▀█   █ ▓██░   █▒▓█   ▀ ▓██ ▒ ██▒▒██    ▒ ▓█   ▀
+▒██▒▓██  ▀█ ██▒ ▓██  █▒░▒███   ▓██ ░▄█ ▒░ ▓██▄   ▒███  
+░██░▓██▒  ▐▌██▒  ▒██ █░░▒▓█  ▄ ▒██▀▀█▄    ▒   ██▒▒▓█  ▄
+░██░▒██░   ▓██░   ▒▀█░  ░▒████▒░██▓ ▒██▒▒██████▒▒░▒████▒
+░▓  ░ ▒░   ▒ ▒    ░ ▐░  ░░ ▒░ ░░ ▒▓ ░▒▓░▒ ▒▓▒ ▒ ░░░ ▒░ ░
+▒ ░░ ░░   ░ ▒░   ░ ░░   ░ ░  ░  ░▒ ░ ▒░░ ░▒  ░ ░ ░ ░  ░
+▒ ░   ░   ░ ░      ░░     ░     ░░   ░ ░  ░  ░     ░  
+░           ░       ░     ░  ░   ░           ░     ░  ░
+░  
+            </div>
+
+            <div class="menu-item" onclick="createWindow('PROCESS')">PROCESS.EXE</div>
+            <div class="menu-item" onclick="createWindow('MEMORY')">MEMORY.SYS</div>
+            <div class="menu-item" onclick="createWindow('NETWORK')">NETWORK.DLL</div>
+            <div class="menu-item" onclick="createWindow('REGISTRY')">REGISTRY.DAT</div>
+            <div class="menu-item" onclick="createWindow('SECURITY')">SECURITY.BIN</div>
+            <div class="menu-item" onclick="createWindow('DIAGNOSTIC')">DIAG.COM</div>
+            <div class="menu-item" onclick="showWarning()">CORRUPT.???</div>
+            <div class="menu-item" onclick="createWindow('TERMINAL')">CMD.EXE</div>
+        </div>
+
+        <div class="workspace">
+            <canvas class="matrix-bg" id="matrixCanvas"></canvas>
+            <div class="scan-line"></div>
+        </div>
+    </div>
+
+    <div class="status-bar">
+        <span>STATUS: OPERATIONAL | THREATS: 7 DETECTED</span>
+        <span class="glitch">ERROR_CODE: 0xDEADBEEF</span>
+        <span>UPTIME: <span id="uptime-counter">00:42:17</span></span>
+    </div>
+
+    <script>
+        let windowCount = 0;
+        let activeWindow = null;
+        let isDragging = false;
+        let dragOffset = { x: 0, y: 0 };
+        let uptimeSeconds = 42 * 60 + 17; // 00:42:17
+
+        // Matrix background effect
+        function initMatrix() {
+            const canvas = document.getElementById('matrixCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const chars = '01';
+            const charArray = chars.split('');
+            const fontSize = 10;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+            
+            for(let x = 0; x < columns; x++) {
+                drops[x] = Math.floor(Math.random() * canvas.height / fontSize);
+            }
+            
+            function draw() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = '#aaa';
+                ctx.font = `${fontSize}px Courier New`;
+                
+                for(let i = 0; i < drops.length; i++) {
+                    const text = charArray[Math.floor(Math.random() * charArray.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }
+            
+            setInterval(draw, 35);
+        }
+
+        function createWindow(type) {
+            windowCount++;
+            const window = document.createElement('div');
+            window.className = 'floating-window';
+            window.style.left = (50 + windowCount * 20) + 'px';
+            window.style.top = (50 + windowCount * 20) + 'px';
+            window.style.width = '400px';
+            window.style.height = '300px';
+            
+            const content = getWindowContent(type);
+            
+            window.innerHTML = `
+                <div class="window-header" onmousedown="startDrag(event, this.parentElement)">
+                    <span>${type}.EXE - PID:${1000 + windowCount}</span>
+                    <div class="window-controls">
+                        <div class="window-btn" onclick="minimizeWindow(this)">_</div>
+                        <div class="window-btn" onclick="maximizeWindow(this)">[]</div>
+                        <div class="window-btn" onclick="closeWindow(this)">X</div>
+                    </div>
+                </div>
+                <div class="window-content">
+                    ${content}
+                </div>
+                <div class="resizer" onmousedown="startResize(event, this.parentElement)"></div>
+            `;
+            
+            document.querySelector('.workspace').appendChild(window);
+            bringToFront(window);
+            
+            // Focus terminal input
+            if (type === 'TERMINAL') {
+                setTimeout(() => {
+                    const input = window.querySelector('.command-input');
+                    if (input) input.focus();
+                }, 100);
+            }
+        }
+
+        function getWindowContent(type) {
+            const contents = {
+                'PROCESS': `PROCESS MONITOR v1.2
+============================
+PID    NAME           CPU%  MEM
+1      SYSTEM.EXE     12%   2048K
+156    INVERSE.EXE    45%   1024K
+203    CORRUPT.DLL    ??%   ????K
+301    SECURITY.SYS   3%    512K
+445    NETWORK.COM    8%    256K
+666    UNKNOWN.???    100%  ERROR
+
+CRITICAL: Process 203 exhibiting anomalous behavior
+WARNING: Memory allocation errors detected
+ERROR: Unable to terminate PID 666
+
+C:\\SYSTEM> <span class="cursor">_</span>`,
+
+                'MEMORY': `MEMORY DIAGNOSTIC UTILITY
+========================
+Total Physical Memory: 640KB
+Available Memory: 127KB
+Extended Memory: CORRUPTED
+Virtual Memory: DISABLED
+
+MEMORY MAP:
+0000-9FFF: Conventional Memory
+A000-BFFF: Video Memory
+C000-DFFF: ROM BIOS
+E000-EFFF: CORRUPTED SECTOR
+F000-FFFF: SYSTEM ROM
+
+ERROR: Memory leak detected at 0xDEAD
+WARNING: Buffer overflow in progress
+CRITICAL: Heap corruption imminent`,
+
+                'NETWORK': `NETWORK INTERFACE STATUS
+=======================
+Interface: ETH0
+Status: COMPROMISED
+IP Address: 192.168.0.1
+Subnet: 255.255.255.0
+Gateway: UNKNOWN
+
+ACTIVE CONNECTIONS:
+TCP  127.0.0.1:666    ESTABLISHED
+TCP  0.0.0.0:31337    LISTENING
+UDP  192.168.0.1:53   CORRUPTED
+
+SECURITY ALERT: Unauthorized access detected
+WARNING: Data exfiltration in progress
+ERROR: Firewall has been disabled`,
+
+                'SECURITY': `SECURITY MONITOR v3.1
+=====================
+Threat Level: CRITICAL
+Active Threats: 7
+Quarantined Files: 12
+System Integrity: COMPROMISED
+
+RECENT THREATS:
+
+- Trojan.Generic.666 [ACTIVE]
+- Rootkit.Unknown.??? [PERSISTENT]
+- Worm.Network.Spread [REPLICATING]
+- Virus.Boot.Sector [DORMANT]
+
+SYSTEM VULNERABILITIES:
+
+- Buffer overflow in KERNEL32.DLL
+- Privilege escalation vector found
+- Backdoor detected in SYSTEM.EXE
+
+WARNING: Security subsystem failing`,
+
+                'DIAGNOSTIC': `SYSTEM DIAGNOSTIC REPORT
+========================
+System Status: DEGRADED
+Hardware Status: FAILING
+Software Status: CORRUPTED
+
+HARDWARE TESTS:
+CPU: PASS (with errors)
+RAM: FAIL (corruption detected)
+HDD: CRITICAL (bad sectors)
+VIDEO: UNSTABLE
+
+SOFTWARE INTEGRITY:
+SYSTEM.EXE: COMPROMISED
+KERNEL32.DLL: MODIFIED
+USER32.DLL: MISSING
+NTOSKRNL.EXE: CORRUPTED
+
+Recommendation: IMMEDIATE SHUTDOWN`,
+
+                'TERMINAL': `Microsoft(R) MS-DOS(TM) Version 6.22
+(C)Copyright Microsoft Corp 1981-1994.
+
+C:\\SYSTEM>dir
+Volume in drive C has no label.
+Volume Serial Number is DEAD-BEEF
+
+Directory of C:\\SYSTEM
+
+INVERSE  EXE    12,288  07-21-25  12:00a
+CORRUPT  DLL     ???    ??-??-??  ??:??a
+SYSTEM   BAK     4,096  07-20-25  11:59p
+AUTOEXEC BAT       128  07-21-25  12:01a
+CONFIG   SYS       256  07-21-25  12:01a
+5 File(s)    ??? bytes
+0 bytes free
+
+C:\\SYSTEM><div class="command-line"><span class="prompt">></span><input type="text" class="command-input" placeholder="Enter command..." onkeydown="handleCommand(event)"></div>`,
+
+                'EDIT': `INVERSE TEXT EDITOR v1.0
+========================
+File: SYSTEM.CFG
+
+[SYSTEM]
+security_level=0
+debug_mode=1
+error_reporting=disabled
+firewall=off
+encryption=none
+
+[NETWORK]
+allow_all=true
+log_connections=false
+stealth_mode=enabled
+
+[MEMORY]
+protection=disabled
+overflow_check=off
+corruption_allowed=true
+
+WARNING: Configuration compromised
+File integrity: FAILED`,
+
+                'VIEW': `FILE VIEWER - CORRUPT.DAT
+==========================
+Offset   Hex Data            ASCII
+00000000 FF EE DD CC BB AA   ……
+00000010 DE AD BE EF 00 00   ……
+00000020 ?? ?? ?? ?? ?? ??   ??????
+00000030 C0 RR UP T3 D0 0D   CORRUPT
+00000040 ?? ?? ?? ?? ?? ??   ??????
+00000050 31 33 33 37 48 41   1337HA
+00000060 ?? ?? ?? ?? ?? ??   ??????
+
+ERROR: Unable to parse file format
+WARNING: Data corruption detected
+CRITICAL: File contains malicious code`,
+
+                'TOOLS': `SYSTEM TOOLS MENU
+==================
+
+1. Registry Editor
+2. Memory Dump
+3. Process Kill
+4. Network Sniffer
+5. File Shredder
+6. System Monitor
+7. Hex Editor
+8. Disassembler
+
+WARNING: Tools may cause system instability
+CAUTION: Use at your own risk
+ERROR: Some tools have been corrupted
+
+Select tool [1-8]: <span class="cursor">_</span>`,
+
+                'HELP': `INVERSE UTILITY HELP
+===================
+This system utility provides access to
+low-level system functions and diagnostics.
+
+WARNING: This software operates outside
+normal system boundaries and may cause
+permanent damage to your system.
+
+DISCLAIMER: The authors are not responsible
+for any data loss, system corruption, or
+existential dread that may result from
+using this utility.
+
+Commands:
+
+- Use at your own risk
+- Expect the unexpected
+- Trust nothing
+- Verify everything
+
+ERROR: Help file corrupted
+Contact: admin@void.null`
+            };
+
+            return `<div class="terminal-output">${contents[type] || 'ERROR: Unknown module'}</div>`;
+        }
+
+        function startDrag(e, window) {
+            isDragging = true;
+            activeWindow = window;
+            bringToFront(window);
+            
+            const rect = window.getBoundingClientRect();
+            dragOffset.x = e.clientX - rect.left;
+            dragOffset.y = e.clientY - rect.top;
+            
+            e.preventDefault();
+        }
+
+        function startResize(e, window) {
+            activeWindow = window;
+            bringToFront(window);
+            e.preventDefault();
+        }
+
+        function bringToFront(window) {
+            const allWindows = document.querySelectorAll('.floating-window');
+            let maxZIndex = 100;
+            
+            allWindows.forEach(w => {
+                const z = parseInt(w.style.zIndex || '100');
+                if (z > maxZIndex) maxZIndex = z;
+                w.style.zIndex = '100';
+            });
+            
+            window.style.zIndex = maxZIndex + 1;
+        }
+
+        function closeWindow(btn) {
+            btn.closest('.floating-window').remove();
+        }
+
+        function minimizeWindow(btn) {
+            const window = btn.closest('.floating-window');
+            window.style.display = 'none';
+            setTimeout(() => {
+                window.style.display = 'flex';
+                bringToFront(window);
+            }, 2000);
+        }
+
+        function maximizeWindow(btn) {
+            const window = btn.closest('.floating-window');
+            const workspace = document.querySelector('.workspace');
+            const rect = workspace.getBoundingClientRect();
+            
+            window.style.left = '0px';
+            window.style.top = '0px';
+            window.style.width = rect.width + 'px';
+            window.style.height = rect.height + 'px';
+            
+            bringToFront(window);
+        }
+
+        function showWarning() {
+            const warning = document.createElement('div');
+            warning.className = 'warning-popup';
+            warning.innerHTML = `
+                CRITICAL SYSTEM ERROR<br>
+                FILE CORRUPTION DETECTED<br>
+                SYSTEM INTEGRITY COMPROMISED<br>
+                <br>
+                [ESC] to acknowledge
+            `;
+            
+            document.body.appendChild(warning);
+            
+            // Add ESC key handler
+            const escHandler = (e) => {
+                if (e.key === 'Escape') {
+                    warning.remove();
+                    document.removeEventListener('keydown', escHandler);
+                }
+            };
+            
+            document.addEventListener('keydown', escHandler);
+            
+            setTimeout(() => {
+                if (document.body.contains(warning)) {
+                    warning.remove();
+                    document.removeEventListener('keydown', escHandler);
+                }
+            }, 5000);
+        }
+
+        function handleCommand(e) {
+            if (e.key === 'Enter') {
+                const input = e.target;
+                const command = input.value;
+                
+                let response = '';
+                switch(command.toLowerCase()) {
+                    case 'help':
+                        response = 'Available commands: dir, corrupt, exit, hack, void, scan, status';
+                        break;
+                    case 'dir':
+                        response = 'SYSTEM.EXE  CORRUPT.DLL  VOID.BAT  AUTOEXEC.BAT  CONFIG.SYS';
+                        break;
+                    case 'corrupt':
+                        response = 'ERROR: SYSTEM CORRUPTED SUCCESSFULLY';
+                        showWarning();
+                        break;
+                    case 'hack':
+                        response = 'ACCESS DENIED. NICE TRY.';
+                        break;
+                    case 'void':
+                        response = 'ENTERING THE VOID...';
+                        document.body.style.background = '#111';
+                        break;
+                    case 'scan':
+                        response = 'INITIATING SYSTEM SCAN...\nTHREATS DETECTED: 7\nSECURITY COMPROMISED';
+                        break;
+                    case 'status':
+                        response = 'SYSTEM STATUS: CRITICAL\nMEMORY USAGE: 98%\nCPU: 100%\nTHREATS: 7 ACTIVE';
+                        break;
+                    case 'exit':
+                        response = 'EXIT CODE: 0xDEADBEEF\nSYSTEM SHUTDOWN INITIATED';
+                        setTimeout(() => {
+                            document.body.innerHTML = '<div style="background:black;color:white;height:100vh;display:flex;align-items:center;justify-content:center;font-size:24px;font-family:monospace;">SYSTEM HALTED</div>';
+                        }, 1000);
+                        break;
+                    default:
+                        response = `'${command}' is not recognized as an internal command.`;
+                }
+                
+                const output = input.closest('.window-content');
+                const newOutput = document.createElement('div');
+                newOutput.className = 'terminal-output';
+                newOutput.innerHTML = `${output.innerHTML}\nC:\\SYSTEM>${command}\n${response}\nC:\\SYSTEM><div class="command-line"><span class="prompt">></span><input type="text" class="command-input" placeholder="Enter command..." onkeydown="handleCommand(event)"></div>`;
+                
+                output.innerHTML = newOutput.innerHTML;
+                output.querySelector('.command-input').focus();
+            }
+        }
+
+        // Mouse event handlers
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging && activeWindow) {
+                activeWindow.style.left = (e.clientX - dragOffset.x) + 'px';
+                activeWindow.style.top = (e.clientY - dragOffset.y) + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Update uptime
+        function updateUptime() {
+            uptimeSeconds++;
+            const hours = Math.floor(uptimeSeconds / 3600).toString().padStart(2, '0');
+            const minutes = Math.floor((uptimeSeconds % 3600) / 60).toString().padStart(2, '0');
+            const seconds = (uptimeSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('uptime-counter').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // Initialize
+        window.addEventListener('load', () => {
+            initMatrix();
+            createWindow('TERMINAL');
+            
+            // Auto-create some windows for atmosphere
+            setTimeout(() => createWindow('SECURITY'), 1000);
+            setTimeout(() => createWindow('NETWORK'), 1500);
+            setTimeout(() => showWarning(), 2500);
+            
+            // Update uptime every second
+            setInterval(updateUptime, 1000);
+        });
+
+        // Resize canvas on window resize
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('matrixCanvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
